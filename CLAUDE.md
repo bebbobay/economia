@@ -33,7 +33,8 @@ App personale (un solo utente, interfaccia in italiano) per gestire l'economia d
 - `plans` (vecchie regole) non è più usato. `theme`: "", "light" o "dark".
 
 ## Schermate
-Riepilogo · In · Out · Impostazioni (Storico con filtri, Conti, Cdc, Altro).
+Riepilogo · In · Out · Impostazioni (Storico con filtri e, con un solo cdc filtrato, "Uscite per descrizione"; Conti; Cdc con "Unisci cdc" = `cdcMerge(from,to)`; Altro).
+La descrizione dei movimenti ha suggerimenti (`descList`, datalist). Per la spesa l'utente usa un solo cdc SPESA e mette il negozio nella descrizione.
 In e Out hanno Annuale (Costruzione = matrice di previsioni con bozza e pulsante Salva; Situazione = previsto/effettivo/differenza) e Mensile (tabella con una macro-riga per cdc, righe Prev., Eff., Diff., colonne per conto più Tot).
 Colori di stato: Diff. = 0 verde, > 0 giallo, < 0 rosso; Eff. = Prev. verde, maggiore rosso, minore arancione; previsione vuota (0) con effettivo 0 verde; colonna Tot gialla; linee spesse tra i mesi e a sinistra dei Tot.
 
