@@ -1,5 +1,10 @@
 # Novità per versione
 
+## 1.5 (novembre 2026)
+- Descrizione del movimento con **suggerimenti**: mentre scrivi compaiono le descrizioni già usate (es. "Co" → Conad).
+- **Storico**: filtrando un solo cdc compare "Uscite per descrizione" (quanto speso per negozio o voce nel periodo filtrato).
+- **Impostazioni → Cdc → Unisci cdc**: unisce un cdc in un altro (movimenti, previsioni, accantonamenti, saldi); i movimenti spostati prendono il nome del cdc unito nella descrizione.
+
 ## 1.4 (novembre 2026)
 - Accantonamenti: la quota non si somma più da sola alle matrici. È un suggerimento; il pulsante **Scrivi nella matrice** la copia negli In (e i pagamenti negli Out) per i mesi scelti, sostituendo i valori di quel cdc.
 - Per ogni busta: avviso se la matrice è diversa dal suggerito nei prossimi 12 mesi.
