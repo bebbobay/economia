@@ -1,5 +1,8 @@
 # Novità per versione
 
+## 1.6 (dicembre 2026)
+- **Trasferimento tra conti diversi** (es. prelievo CC1 → Cash): il cdc di arrivo è lo stesso di partenza e non si può cambiare (si sceglie solo da quale cdc esce). Nello stesso conto si può ancora spostare da un cdc all'altro.
+
 ## 1.5 (novembre 2026)
 - Descrizione del movimento con **suggerimenti**: mentre scrivi compaiono le descrizioni già usate (es. "Co" → Conad).
 - **Storico**: filtrando un solo cdc compare "Uscite per descrizione" (quanto speso per negozio o voce nel periodo filtrato).
