@@ -53,10 +53,10 @@ dialog::backdrop{background:#0007}dialog h3{margin:0 0 12px}
 <button class="b" id="fab" onclick="txForm({})">+</button>
 <nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const VER="1.5",KEY="economia-v2",$=i=>document.getElementById(i);
+const VER="1.6",KEY="economia-v2",$=i=>document.getElementById(i);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString("sv-SE");
-const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n||0);
+const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Math.abs(n||0)<.005?0:n);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const TYPES={out:"Uscita",in:"Entrata",tr:"Trasferimento",sw:"Scambio"};
@@ -100,11 +100,16 @@ if(ty=="sw")f.push({k:"acc",l:"Conto A",o:A,v:t.acc},{k:"cdc",l:"cdc di A (passa
 f.push({k:"amt",l:"Importo €",t:"number",v:t.amt},{k:"desc",l:"Descrizione (es. il negozio)",v:t.desc,dl:descList()});f.id=t.id;
 ask(t.id?"Modifica movimento":"Nuovo movimento",f,v=>{const m=parseFloat(v.amt);
 if(!(m>0))return toast("Importo non valido")||false;
+if(ty=="tr"&&v.acc!=v.acc2)v.cdc2=v.cdc;
 if(ty=="tr"&&v.acc==v.acc2&&v.cdc==v.cdc2||ty=="sw"&&(v.acc==v.acc2||v.cdc==v.cdc2))return toast("Scegli origine e destinazione diverse")||false;
 const n={id:t.id||uid(),type:v.type,date:v.date,acc:v.acc,acc2:v.acc2,cdc:v.cdc,cdc2:v.cdc2,amt:m,desc:v.desc},b=neg(n,n.id);
 if(b)return toast(b.name+": conto o Libero andrebbe sotto zero")||false;
 const i=S.txs.findIndex(x=>x.id==n.id);i<0?S.txs.push(n):S.txs[i]=n;upd()},
-t.id?()=>{const b=neg(null,t.id);if(b)return toast("Eliminandolo "+b.name+" (conto o Libero) andrebbe sotto zero")||false;S.txs=S.txs.filter(x=>x.id!=t.id);upd()}:null)}
+t.id?()=>{const b=neg(null,t.id);if(b)return toast("Eliminandolo "+b.name+" (conto o Libero) andrebbe sotto zero")||false;S.txs=S.txs.filter(x=>x.id!=t.id);upd()}:null);
+// trasferimento tra conti diversi: il cdc di arrivo è lo stesso di partenza e non si può cambiare
+if(ty=="tr"){const s2=$("f_cdc2"),O2=t.cdc2=="_"?CL:C;let last=t.cdc2;const sy=()=>{const x=$("f_acc").value!=$("f_acc2").value,o=x?CL.filter(q=>q[0]==$("f_cdc").value):O2;
+if(!s2.disabled)last=s2.value;s2.innerHTML=o.map(q=>`<option value="${q[0]}">${esc(q[1])}</option>`).join("");s2.value=x||!o.some(q=>q[0]==last)?o[0][0]:last;s2.disabled=x};
+["acc","acc2","cdc"].forEach(k=>$("f_"+k).addEventListener("change",sy));sy()}}
 const editTx=id=>txForm(S.txs.find(x=>x.id==id));
 // descrizioni già usate, le più frequenti prima (suggerimenti mentre scrivi)
 function descList(){const c={};S.txs.forEach(t=>{const d=(t.desc||"").trim();if(!d||/^(Allocazione|Riporto da|Spesa importata|Giroconto importato|Scambio importato)/i.test(d))return;const k=d.toLowerCase();(c[k]=c[k]||{d,n:0}).n++});return Object.values(c).sort((a,b)=>b.n-a.n).slice(0,300).map(x=>x.d)}
@@ -177,7 +182,7 @@ const LAB={out:"Uscita",in:"Entrata",alloc:"Allocazione",tr:"Trasferimento",sw:"
 function tg(k,v){const i=F[k].indexOf(v);i<0?F[k].push(v):F[k].splice(i,1);render()}
 function fok(t){return(!flt||t.date.startsWith(flt))&&(!F.t.length||F.t.includes(ty2(t)))&&(!F.a.length||F.a.includes(t.acc)||F.a.includes(t.acc2))&&(!F.c.length||F.c.includes(t.cdc)||F.c.includes(t.cdc2))&&(!F.from||t.date>=F.from)&&(!F.to||t.date<=F.to)&&(F.min===""||t.amt>=+F.min)&&(F.max===""||t.amt<=+F.max)&&(!F.q||(t.desc||"").toLowerCase().includes(F.q.toLowerCase()))}
 let pa="",pc="cost",ph=false,phm=true;
-const nf2=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}),n2=v=>v?nf2.format(v):"",accs=()=>pa?S.accounts.filter(x=>x.id==pa):S.accounts;
+const nfb=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}),nf2={format:v=>nfb.format(Math.abs(v)<.005?0:v)},n2=v=>v?nf2.format(v):"",accs=()=>pa?S.accounts.filter(x=>x.id==pa):S.accounts;
 function yrs(a,c){let s=0;for(let i=0;i<12;i++){const mo=mo2(pyr,i),k=pk+"|"+a+"|"+c;s+=(dr[mo]||{})[k]||0}return s}
 function updRow(a,c){let t=0;accs().forEach(x=>{const v=yrs(x.id,c);t+=v;const e=$("y_"+x.id+"_"+c);if(e)e.textContent=n2(v)});const e=$("y_t_"+c);if(e)e.textContent=n2(t)}
 function rowForm(cid){const A=S.accounts.map(x=>[x.id,x.name]);
