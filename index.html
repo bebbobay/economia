@@ -56,7 +56,7 @@ dialog::backdrop{background:#0007}dialog h3{margin:0 0 12px}
 const VER="1.6",KEY="economia-v2",$=i=>document.getElementById(i);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString("sv-SE");
-const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n||0);
+const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Math.abs(n||0)<.005?0:n);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const TYPES={out:"Uscita",in:"Entrata",tr:"Trasferimento",sw:"Scambio"};
@@ -182,7 +182,7 @@ const LAB={out:"Uscita",in:"Entrata",alloc:"Allocazione",tr:"Trasferimento",sw:"
 function tg(k,v){const i=F[k].indexOf(v);i<0?F[k].push(v):F[k].splice(i,1);render()}
 function fok(t){return(!flt||t.date.startsWith(flt))&&(!F.t.length||F.t.includes(ty2(t)))&&(!F.a.length||F.a.includes(t.acc)||F.a.includes(t.acc2))&&(!F.c.length||F.c.includes(t.cdc)||F.c.includes(t.cdc2))&&(!F.from||t.date>=F.from)&&(!F.to||t.date<=F.to)&&(F.min===""||t.amt>=+F.min)&&(F.max===""||t.amt<=+F.max)&&(!F.q||(t.desc||"").toLowerCase().includes(F.q.toLowerCase()))}
 let pa="",pc="cost",ph=false,phm=true;
-const nf2=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}),n2=v=>v?nf2.format(v):"",accs=()=>pa?S.accounts.filter(x=>x.id==pa):S.accounts;
+const nfb=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}),nf2={format:v=>nfb.format(Math.abs(v)<.005?0:v)},n2=v=>v?nf2.format(v):"",accs=()=>pa?S.accounts.filter(x=>x.id==pa):S.accounts;
 function yrs(a,c){let s=0;for(let i=0;i<12;i++){const mo=mo2(pyr,i),k=pk+"|"+a+"|"+c;s+=(dr[mo]||{})[k]||0}return s}
 function updRow(a,c){let t=0;accs().forEach(x=>{const v=yrs(x.id,c);t+=v;const e=$("y_"+x.id+"_"+c);if(e)e.textContent=n2(v)});const e=$("y_t_"+c);if(e)e.textContent=n2(t)}
 function rowForm(cid){const A=S.accounts.map(x=>[x.id,x.name]);
