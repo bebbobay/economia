@@ -53,7 +53,7 @@ dialog::backdrop{background:#0007}dialog h3{margin:0 0 12px}
 <button class="b" id="fab" onclick="txForm({})">+</button>
 <nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const VER="1.6",KEY="economia-v2",$=i=>document.getElementById(i);
+const VER="1.7",KEY="economia-v2",$=i=>document.getElementById(i);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString("sv-SE");
 const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Math.abs(n||0)<.005?0:n);
@@ -154,7 +154,11 @@ if(!v.from||!v.to||v.to<v.from)return toast("Controlla i mesi")||false;let n=0;
 for(let x2=mi(v.from);x2<=mi(v.to);x2++){const mo=Math.floor((x2-1)/12)+"-"+String((x2-1)%12+1).padStart(2,"0"),p=plan(mo),s=accPlan(mo);["alloc|","out|"].forEach(t=>{const k=t+x;s[k]?p[k]=s[k]:delete p[k]});n++}
 dr=null;upd();toast("Scritto in "+n+" mesi: quota negli In, pagamenti negli Out")},null,"Scrivi")}
 function setPlan(k,v){const x=parseFloat(v)||0;plan(pmo)[k]=x;if(dr)(dr[pmo]=dr[pmo]||{})[k]=x;upd()}
-function act(kd,acc,cdc,mo){mo=mo||pmo;return S.txs.reduce((s,t)=>{if(!t.date.startsWith(mo))return s;if(kd=="out")return t.type=="out"&&t.acc==acc&&t.cdc==cdc?s+t.amt:s;if(t.type!="tr"||t.acc!=acc||t.acc2!=acc)return s;if(t.cdc=="_"&&t.cdc2==cdc)return s+t.amt;if(t.cdc==cdc&&t.cdc2=="_")return s-t.amt;return s},0)}
+// effettivo di In (alloc) e Out per conto|cdc: uscite, allocazioni nello stesso conto e (dalla 1.7) trasferimenti tra conti diversi:
+// per il conto che li manda contano come uscita del cdc, per quello che li riceve come allocazione del cdc
+function effs(t){const r=[];if(t.type=="out")r.push(["out",t.acc,t.cdc,t.amt]);else if(t.type=="tr"){if(t.acc==t.acc2){if(t.cdc=="_"&&t.cdc2!="_")r.push(["alloc",t.acc,t.cdc2,t.amt]);else if(t.cdc!="_"&&t.cdc2=="_")r.push(["alloc",t.acc,t.cdc,-t.amt])}
+else{if(t.cdc!="_")r.push(["out",t.acc,t.cdc,t.amt]);if(t.cdc2!="_")r.push(["alloc",t.acc2,t.cdc2,t.amt])}}return r}
+function act(kd,acc,cdc,mo){mo=mo||pmo;return S.txs.reduce((s,t)=>{if(!t.date.startsWith(mo))return s;effs(t).forEach(e=>{if(e[0]==kd&&e[1]==acc&&e[2]==cdc)s+=e[3]});return s},0)}
 function alloca(){let n=0,sk=0;mkeys("alloc").forEach(k=>{const q=k.split("|"),d=+(pval(pmo,k)-act("alloc",q[1],q[2])).toFixed(2);if(d<=.005)return;
 const t={id:uid(),type:"tr",date:pmo==today().slice(0,7)?today():pmo+"-01",acc:q[1],acc2:q[1],amt:Math.abs(d),desc:"Allocazione "+pmo};
 t.cdc="_";t.cdc2=q[2];
@@ -194,7 +198,7 @@ function matHtml(){dr=dr||JSON.parse(JSON.stringify(S.pm));const A=accs(),n=A.le
 return `<div class="mw"><table class="mt"><thead><tr><th class="s0"></th>${ms.map(i=>`<th class="bl" colspan="${n}">${MESI[i]}</th>`).join("")}<th class="bl" colspan="${ny}">Anno</th></tr><tr><th class="s0">Cdc</th>${ms.map(()=>A.map(th).join("")).join("")}${A.map(th).join("")}${n>1?`<th class="bl" style="background:${YL};color:#1d1d1b">Tot</th>`:""}</tr></thead><tbody>`
 +rows.map(d=>`<tr><td class="s0" style="cursor:pointer" onclick="rowForm('${d.id}')">${esc(d.name)}</td>${ms.map(i=>{const mo=mo2(pyr,i),p=dr[mo]||{};return A.map((a,j)=>{const key=pk+"|"+a.id+"|"+d.id;return `<td class="${L(j)}" style="background:${c(a)}33"><input class="mc" type="number" step="0.01" value="${p[key]?p[key].toFixed(2):""}" onchange="dset('${mo}','${key}',this.value)"></td>`}).join("")}).join("")}${A.map((a,j)=>`<td class="cn ${L(j)}" id="y_${a.id}_${d.id}" style="background:${c(a)}33">${n2(yrs(a.id,d.id))}</td>`).join("")}${n>1?`<td class="cn bl" id="y_t_${d.id}" style="background:${YL}55">${n2(A.reduce((s,a)=>s+yrs(a.id,d.id),0))}</td>`:""}</tr>`).join("")
 +`</tbody><tfoot><tr><th class="s0">Totale</th>${ms.map(i=>A.map((a,j)=>`<th class="${L(j)}" id="t_${i}_${a.id}">${E(tot(mo2(pyr,i),a.id))}</th>`).join("")).join("")}${A.map((a,j)=>`<th class="${L(j)}" id="fy_${a.id}">${E(ms.reduce((s,i)=>s+tot(mo2(pyr,i),a.id),0))}</th>`).join("")}${n>1?'<th class="bl"></th>':""}</tr></tfoot></table></div><p class="mu">Tocca il nome di un cdc per compilare la riga in un colpo solo. Le modifiche valgono dopo Salva configurazione.</p>`}
-function effMap(kd){const m={},ad=(mo,a,c,v)=>{const k=mo+"|"+a+"|"+c;m[k]=(m[k]||0)+v};S.txs.forEach(t=>{const mo=t.date.slice(0,7);if(kd=="out"){if(t.type=="out")ad(mo,t.acc,t.cdc,t.amt)}else if(t.type=="tr"&&t.acc==t.acc2){if(t.cdc=="_"&&t.cdc2!="_")ad(mo,t.acc,t.cdc2,t.amt);else if(t.cdc!="_"&&t.cdc2=="_")ad(mo,t.acc,t.cdc,-t.amt)}});return m}
+function effMap(kd){const m={};S.txs.forEach(t=>{const mo=t.date.slice(0,7);effs(t).forEach(e=>{if(e[0]!=kd)return;const k=mo+"|"+e[1]+"|"+e[2];m[k]=(m[k]||0)+e[3]})});return m}
 function confHtml(){const A=accs(),em=effMap(pk),ms=[...Array(12).keys()],cur=today().slice(0,7),cy=+cur.slice(0,4),multi=A.length>1,cols=multi?[...A.map(a=>({a})),{t:1}]:[{a:A[0]}],nc2=cols.length;
 const P=(mo,d,L)=>L.reduce((s,a)=>s+pval(mo,pk+"|"+a.id+"|"+d.id),0),X=(mo,d,L)=>L.reduce((s,a)=>s+(em[mo+"|"+a.id+"|"+d.id]||0),0),LL=c=>c.a?[c.a]:A;
 const cls=(p,e)=>{const d=+(p-e).toFixed(2),z=Math.abs(d)<.005;return[z?"gv":e>p?"gr":"ga",z?"gv":d>0?"gy":"gr"]},vb=j=>j==0||cols[j].t?" bl":"",df=(p,e)=>nf2.format(+(p-e).toFixed(2)||0),on=(l,p,e)=>l||(!p&&!e);
@@ -209,7 +213,7 @@ const sub=()=>cols.map((c,j)=>`<th class="${vb(j)}" style="background:${c.a?c.a.
 const head=multi?`<tr><th class="s0" rowspan="2">Cdc</th><th class="s1" rowspan="2"></th>${ms.map(i=>`<th class="bl" colspan="${nc2}">${MESI[i]}</th>`).join("")}<th class="bl" colspan="${nc2}">Anno</th></tr><tr>${ms.map(()=>sub()).join("")}${sub()}</tr>`:`<tr><th class="s0">Cdc</th><th class="s1"></th>${ms.map(i=>`<th class="bl">${MESI[i]}</th>`).join("")}<th class="bl">Anno</th></tr>`;
 return `<div class="mw"><table class="mt"><thead>${head}</thead><tbody>${rows||'<tr><td class="cn">Nessun dato per questo anno</td></tr>'}</tbody></table></div><p class="mu">Previsto dalla configurazione salvata. I mesi futuri non sono colorati.</p>`}
 function mkeys(kd){const s=new Set(Object.keys(plan(pmo)).filter(x=>x.startsWith(kd+"|")));
-S.txs.forEach(t=>{if(!t.date.startsWith(pmo))return;if(kd=="out"){if(t.type=="out")s.add("out|"+t.acc+"|"+t.cdc)}else if(t.type=="tr"&&t.acc==t.acc2){if(t.cdc=="_"&&t.cdc2!="_")s.add("alloc|"+t.acc+"|"+t.cdc2);else if(t.cdc!="_"&&t.cdc2=="_")s.add("alloc|"+t.acc+"|"+t.cdc)}});return[...s].sort((a,b)=>ord(a)-ord(b))}
+S.txs.forEach(t=>{if(t.date.startsWith(pmo))effs(t).forEach(e=>{if(e[0]==kd)s.add(kd+"|"+e[1]+"|"+e[2])})});return[...s].sort((a,b)=>ord(a)-ord(b))}
 function pend(){let up=0,np=0,un=0,nn=0;mkeys("alloc").forEach(k=>{const q=k.split("|"),d=+(pval(pmo,k)-act("alloc",q[1],q[2])).toFixed(2);if(d>.005){up+=d;np++}else if(d<-.005){un-=d;nn++}});return{n:np,up,np,un,nn}}
 function meseHtml(k){const p=plan(pmo),A=S.accounts,key=(a,d)=>pk+"|"+a.id+"|"+d.id;
 const cls=(pr,e)=>{const d=+(pr-e).toFixed(2)||0,z=Math.abs(d)<.005;return[z?"gv":e>pr?"gr":"ga",z?"gv":d>0?"gy":"gr",d]},cell=(v,k2,st,x)=>`<td class="cn ${k2||""}${x||""}"${st?` style="${st}"`:""}>${v}</td>`;

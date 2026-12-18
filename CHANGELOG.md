@@ -1,5 +1,8 @@
 # Novità per versione
 
+## 1.7 (dicembre 2026)
+- **In e Out contano anche i trasferimenti tra conti diversi**: per il conto che manda i soldi sono un'uscita del cdc, per quello che li riceve un'allocazione del cdc (es. bonifico del mutuo CC1 MUTUO → CC2 MUTUO: Out di CC1 e In di CC2). Nello stesso conto, come prima, contano solo le allocazioni da e verso Libero.
+
 ## 1.6 (dicembre 2026)
 - **Trasferimento tra conti diversi** (es. prelievo CC1 → Cash): il cdc di arrivo è lo stesso di partenza e non si può cambiare (si sceglie solo da quale cdc esce). Nello stesso conto si può ancora spostare da un cdc all'altro.
 - Corretto lo zero con il segno meno (**−0,00 €**), che poteva comparire nel Libero con molti movimenti.
