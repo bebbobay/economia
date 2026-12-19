@@ -33,16 +33,19 @@ App personale (un solo utente, interfaccia in italiano) per gestire l'economia d
 - `plans` (vecchie regole) non è più usato. `theme`: "", "light" o "dark".
 
 ## Schermate
-Riepilogo · In · Out · Impostazioni (Storico con filtri e, con un solo cdc filtrato, "Uscite per descrizione"; Conti; Cdc con "Unisci cdc" = `cdcMerge(from,to)`; Altro).
+Riepilogo · In · Out · Statistiche · Impostazioni (Storico con filtri e, con un solo cdc filtrato, "Uscite per descrizione"; Conti; Cdc con "Unisci cdc" = `cdcMerge(from,to)`; Altro).
 La descrizione dei movimenti ha suggerimenti (`descList`, datalist). Per la spesa l'utente usa un solo cdc SPESA e mette il negozio nella descrizione.
 In e Out hanno Annuale (Costruzione = matrice di previsioni con bozza e pulsante Salva; Situazione = previsto/effettivo/differenza) e Mensile (tabella con una macro-riga per cdc, righe Prev., Eff., Diff., colonne per conto più Tot).
 Colori di stato: Diff. = 0 verde, > 0 giallo, < 0 rosso; Eff. = Prev. verde, maggiore rosso, minore arancione; previsione vuota (0) con effettivo 0 verde; colonna Tot gialla; linee spesse tra i mesi e a sinistra dei Tot.
+
+**In/Out e trasferimenti (1.7):** `effs(t)` dà l'effettivo di In e Out. Un trasferimento tra conti diversi conta come uscita del cdc per il conto che manda e come allocazione del cdc per quello che riceve.
+**Statistiche (1.8):** stato `Q` (non salvato), `qdata()` calcola, `statHtml()` disegna (`chartMo`, `chartCat`); sola lettura. In uscite/entrate reali i trasferimenti tra conti non contano: con un filtro sui conti compaiono in un riquadro a parte. Previsto/effettivo usa `effs` e `pm`, come le tabelle In e Out. Le entrate non hanno previsto (scelta dell'utente).
 
 ## Sincronizzazione (local-first)
 `fetch` diretto alle API REST di Supabase (senza libreria). Login con email e password dell'unico utente. Un solo documento `app_state(user_id, data jsonb, version)` per utente, con aggiornamento condizionato sulla versione e **unione a tre vie per id** (`mrg()`) tra base locale, stato locale e stato remoto. La base sta in localStorage `economia-sync`. È stata provata con un server simulato e poi in uso reale con Supabase (PC e telefono).
 
 ## Da fare
 1. ~~Accantonamenti~~ (fatto in 1.3/1.4). **Verificare i dati importati dall'Excel**: il residuo 2025 dei cdc risulta registrato come allocazione di gennaio 2026 (es. BMW CC1 Eff. gennaio 483,19 invece di 220).
-2. **Entrate previste** (stipendio) per completare la previsione di fine mese.
-3. Formato data e valuta, grafici, movimenti ricorrenti, importazione CSV dell'estratto conto.
+2. Statistiche, seconda parte: preferiti, andamento del saldo, confronto tra due periodi. (Le entrate previste non si fanno: l'utente le considera non prevedibili.)
+3. Formato data e valuta, movimenti ricorrenti, importazione CSV dell'estratto conto.
 4. Messaggi d'errore di sincronizzazione più chiari.
