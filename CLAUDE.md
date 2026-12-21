@@ -23,7 +23,7 @@ App personale (un solo utente, interfaccia in italiano) per gestire l'economia d
 - `cdcs[{id,name}]`: anche qui l'ordine dell'array è quello scelto dall'utente e va rispettato ovunque.
 - `txs[{id,type,date,acc,cdc,acc2,cdc2,amt,desc}]`, tipi:
   - `in`: entrata su un conto (finisce in "Libero").
-  - `out`: uscita da conto e cdc.
+  - `out`: uscita da conto e cdc. Con `amt` negativo è un **rimborso** (dalla 1.8): rimette i soldi nello stesso conto e cdc e si sottrae alle uscite; nello storico è il tipo "Rimborso" (`ty2`).
   - `tr`: trasferimento (da conto/cdc a conto/cdc). `cdc="_"` significa **Libero** (parte del conto non allocata).
   - `sw`: scambio (due conti e due cdc, un solo importo): in A il cdc x passa a y e in B il cdc y passa a x.
 - Tutti i saldi sono **derivati** da `calc()`: nessun saldo viene memorizzato. Libero = saldo conto − somma delle quote dei cdc nel conto.
