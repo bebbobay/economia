@@ -4,6 +4,8 @@
 - Nuova pagina **Statistiche**: si sceglie cosa guardare (uscite reali, entrate reali, allocazioni, previsto ed effettivo), il periodo, i filtri (conti, cdc, parola nella descrizione) e come dividere il risultato (mese, cdc, conto, descrizione).
 - Riquadri con totale, media al mese e mese più alto (oppure previsto, effettivo e differenza), grafico e tabella. Toccando una barra o una riga si aprono i movimenti.
 - I trasferimenti tra conti non sono né uscite né entrate: filtrando solo alcuni conti compaiono in un riquadro a parte.
+- Grafico a scelta: **barre verticali**, **barre orizzontali** o **torta** (la torta mostra le prime 7 voci più "Altre"; non vale per previsto/effettivo).
+- Divisione per mese: **linea tratteggiata della media** mensile.
 
 ## 1.7 (dicembre 2026)
 - **In e Out contano anche i trasferimenti tra conti diversi**: per il conto che manda i soldi sono un'uscita del cdc, per quello che li riceve un'allocazione del cdc (es. bonifico del mutuo CC1 MUTUO → CC2 MUTUO: Out di CC1 e In di CC2). Nello stesso conto, come prima, contano solo le allocazioni da e verso Libero.
