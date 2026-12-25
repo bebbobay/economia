@@ -1,5 +1,10 @@
 # Novità per versione
 
+## 1.9 (dicembre 2026)
+- **Statistiche → Andamento del saldo**: il saldo a fine mese (o giorno per giorno, scegliendo un mese) con una linea sola, una per conto o una per centro di costo (fino a 7). Con i filtri sui cdc si vede quanto c'è in quelle buste.
+- **Statistiche → Confronta con**: affianca il periodo scelto a quello subito prima, allo stesso di un anno prima o a un altro della stessa durata, con variazione in euro e in percentuale. Se il mese è in corso, il confronto si ferma al giorno dell'ultimo movimento registrato (si può scegliere il periodo intero).
+- **Statistiche → Preferiti**: si salva la vista con un nome e la si riapre con un tocco. Il periodo può spostarsi col tempo (es. sempre il mese in corso) o restare fisso. I preferiti si sincronizzano tra PC e telefono e sono nel backup.
+
 ## 1.8 (dicembre 2026)
 - Nuova pagina **Statistiche**: si sceglie cosa guardare (uscite reali, entrate reali, allocazioni, previsto ed effettivo), il periodo, i filtri (conti, cdc, parola nella descrizione) e come dividere il risultato (mese, cdc, conto, descrizione).
 - Riquadri con totale, media al mese e mese più alto (oppure previsto, effettivo e differenza), grafico e tabella. Toccando una barra o una riga si aprono i movimenti.

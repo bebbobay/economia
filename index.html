@@ -65,7 +65,8 @@ dialog::backdrop{background:#0007}dialog h3{margin:0 0 12px}
 .ht{position:relative}.avh{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--av)}.lg i.avl{background:none;border-top:2px dashed var(--av);height:0;width:16px;border-radius:0;vertical-align:3px}
 .ce{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:2px;padding-right:2px;box-sizing:border-box}
 .pie{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pie svg{width:min(240px,70vw);flex:none;margin:auto}.pie path{stroke:var(--card);stroke-width:2;cursor:pointer}.pie path.dim{opacity:.35}.pt1{font-size:11px;fill:var(--mu)}.pt2{font-size:14px;font-weight:700;fill:var(--tx)}
-.pl{flex:1;min-width:220px;max-height:440px;overflow-y:auto}.hsc{max-height:520px;overflow-y:auto}.pr2{grid-template-columns:1fr auto}.pr2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.pl{flex:1;min-width:220px;max-height:440px;overflow-y:auto}.hsc{max-height:520px;overflow-y:auto;padding-right:10px}.pr2{grid-template-columns:1fr auto}.pr2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.cp u.z0{background:var(--mu)}.ls{position:absolute;left:0;top:0;width:100%;height:264px;pointer-events:none}.ls polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pt{position:absolute;left:50%;width:8px;height:8px;margin:-6px 0 0 -6px;border:2px solid var(--card);border-radius:50%;pointer-events:none}.cc.on .cb{background:color-mix(in srgb,var(--mu) 20%,transparent)}.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.tip{text-align:left}
 .b:disabled{opacity:.4;cursor:not-allowed}
 .lg{display:flex;gap:16px;font-size:13px;color:var(--mu);margin-bottom:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ac);margin-right:6px;vertical-align:-1px}
 .mt.st{width:100%;font-size:13px}.mt.st tbody tr{cursor:pointer}.mt.st td.s0{white-space:normal;max-width:180px;overflow-wrap:anywhere}.mt.st th:not(.s0){text-align:right}
@@ -75,14 +76,14 @@ dialog::backdrop{background:#0007}dialog h3{margin:0 0 12px}
 <button class="b" id="fab" onclick="txForm({})">+</button>
 <nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
-const VER="1.8",KEY="economia-v2",$=i=>document.getElementById(i);
+const VER="1.9",KEY="economia-v2",$=i=>document.getElementById(i);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>new Date().toLocaleDateString("sv-SE");
 const E=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Math.abs(n||0)<.005?0:n);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const TYPES={out:"Uscita",in:"Entrata",tr:"Trasferimento",sw:"Scambio"};
-function nz(){S.plans=S.plans||[];S.pm=S.pm||{};S.acc=S.acc||[];
+function nz(){S.plans=S.plans||[];S.pm=S.pm||{};S.acc=S.acc||[];S.fav=S.fav||[];
 // 1.4: frequenza in mesi. Converte le spese salvate col vecchio formato (every=anni, month=1-12, next=anno)
 S.acc.forEach(v=>{if(v.months)return;const f=v.from||today().slice(0,7);let due="";if(v.month){const mm=String(v.month).padStart(2,"0");if(+v.every>1&&+v.next)due=v.next+"-"+mm;else{let y=+f.slice(0,4);if(y+"-"+mm<f)y++;due=y+"-"+mm}}
 v.months=(+v.every||1)*12;v.due=due;delete v.every;delete v.month;delete v.next})}
@@ -141,7 +142,7 @@ function cdcMerge(from,to){const N=tc(nm(S.cdcs,from)),gen=d=>!d||/importat/i.te
 S.txs=S.txs.filter(t=>{let ch=false;if(t.cdc==from){t.cdc=to;ch=true}if(t.cdc2==from){t.cdc2=to;ch=true}if(!ch)return true;
 if(t.cdc==t.cdc2&&(t.type=="sw"||t.acc==t.acc2)){rm++;return false}mv++;if(t.type=="out"||t.type=="tr")t.desc=gen(t.desc)?N:N+" · "+t.desc;return true});
 Object.values(S.pm).forEach(p=>Object.keys(p).forEach(k=>{const q=k.split("|");if(q[2]!=from)return;const k2=q[0]+"|"+q[1]+"|"+to;p[k2]=+((p[k2]||0)+p[k]).toFixed(2);delete p[k]}));
-S.acc.forEach(v=>{if(v.cdc==from)v.cdc=to});S.cdcs=S.cdcs.filter(c=>c.id!=from);return{mv,rm}}
+S.acc.forEach(v=>{if(v.cdc==from)v.cdc=to});S.fav.forEach(f=>f.q.c=[...new Set(f.q.c.map(x=>x==from?to:x))]);S.cdcs=S.cdcs.filter(c=>c.id!=from);return{mv,rm}}
 function mergeForm(){if(S.cdcs.length<2)return toast("Servono almeno due cdc");const C=S.cdcs.map(x=>[x.id,x.name]);
 ask("Unisci centri di costo",[{k:"from",l:"Cdc da unire (verrà eliminato)",o:C,v:C[1][0]},{k:"to",l:"Dentro il cdc",o:C,v:C[0][0]}],v=>{if(v.from==v.to)return toast("Scegli due cdc diversi")||false;
 const a=nm(S.cdcs,v.from),b=nm(S.cdcs,v.to);if(!confirm(`Unire ${a} dentro ${b}?\n\nMovimenti, previsioni e accantonamenti di ${a} passano a ${b}; i saldi si sommano; nella descrizione dei movimenti spostati compare "${tc(a)}". ${a} viene eliminato.`))return false;
@@ -158,7 +159,7 @@ if(!v.name.trim())return false;const p=Math.min(Math.max(parseInt(v.pos)||pos,1)
 id?()=>{if(S.txs.some(t=>t.cdc==id||t.cdc2==id))return toast("Ha movimenti: eliminali prima")||false;if(S.acc.some(v=>v.cdc==id))return toast("Ha spese negli Accantonamenti: eliminale prima")||false;S.cdcs=S.cdcs.filter(x=>x.id!=id);upd()}:null)}
 function setReal(id,v){S.accounts.find(x=>x.id==id).real=v===""?null:parseFloat(v);upd()}
 function backup(){ask("Backup dati",[{k:"j",l:"Copia questo testo per salvarlo. Incolla un backup e premi Importa per ripristinarlo.",t:"area",v:JSON.stringify(S)}],v=>{
-try{const x=JSON.parse(v.j);if(!x.accounts||!x.cdcs||!x.txs)throw 0;S=x;nz();upd();toast("Dati importati")}catch(e){toast("Backup non valido");return false}},null,"Importa")}
+try{const x=JSON.parse(v.j);if(!x.accounts||!x.cdcs||!x.txs)throw 0;if(!x.fav)x.fav=S.fav;S=x;nz();upd();toast("Dati importati")}catch(e){toast("Backup non valido");return false}},null,"Importa")}
 let pmo=today().slice(0,7),pyr=new Date().getFullYear(),pk="alloc",pv="mat",dr=null;
 const plan=mo=>S.pm[mo]||(S.pm[mo]={}),mo2=(y,i)=>y+"-"+String(i+1).padStart(2,"0"),MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
 /* Accantonamenti: S.acc=[{id,name,acc,cdc,amt,months,due,from}] */
@@ -287,7 +288,7 @@ const lst=k=>{const M=a=>Object.fromEntries((a||[]).map(x=>[x.id,x])),B=M(b[k]),
 const ord=same(ids(b[k]),ids(l[k]))?ids(r[k]):ids(l[k]),seen={},res=[];[...ord,...Object.keys(o)].forEach(i=>{if(o[i]&&!seen[i]){seen[i]=1;res.push(o[i])}});return res};
 const pm={};new Set([...Object.keys(b.pm||{}),...Object.keys(l.pm||{}),...Object.keys(r.pm||{})]).forEach(m=>{const B=(b.pm||{})[m]||{},L=(l.pm||{})[m]||{},o={...((r.pm||{})[m]||{})};
 Object.keys(L).forEach(k=>{if(!(k in B)||L[k]!==B[k])o[k]=L[k]});Object.keys(B).forEach(k=>{if(!(k in L))delete o[k]});if(Object.keys(o).length)pm[m]=o});
-return{...r,...(same(b.theme,l.theme)?{}:{theme:l.theme}),accounts:lst("accounts"),cdcs:lst("cdcs"),txs:lst("txs"),acc:lst("acc"),pm,plans:l.plans||[]}}
+return{...r,...(same(b.theme,l.theme)?{}:{theme:l.theme}),accounts:lst("accounts"),cdcs:lst("cdcs"),txs:lst("txs"),acc:lst("acc"),fav:lst("fav"),pm,plans:l.plans||[]}}
 function syChoose(R){ask("Primo collegamento",[{k:"c",l:"Sul server ci sono già dei dati. Cosa vuoi fare?",o:[["dl","Scarica i dati del server (sostituisce questo dispositivo)"],["ul","Carica i dati di questo dispositivo (sostituisce il server)"]]}],v=>{(async()=>{try{
 if(v.c=="dl"){try{localStorage.setItem("economia-prev",JSON.stringify(S))}catch(e){}S=R.data;nz();SY.base=JSON.stringify(S);SY.ver=R.version;sySave();dr=null;applyTheme();upd()}
 else{const tok=await syToken();if(await syPush(tok,S,R.version)){SY.base=JSON.stringify(S);SY.ver=R.version+1;sySave()}}syShow("✓ sincronizzato")}catch(e){syShow("⚠ non sincronizzato")}})()},null,"Conferma")}
@@ -318,17 +319,17 @@ function txRow(t){const N=x=>nm(S.accounts,x),s=t.type=="in"?1:t.type=="out"?-1:
 return `<div class="li" onclick="editTx('${t.id}')"><span>${esc(t.desc||LAB[ty2(t)])}<small>${t.date} · ${LAB[ty2(t)]} · ${esc(w)}</small></span><b class="${s*t.amt<0?"ng":s*t.amt>0?"ok":""}">${s*t.amt<0?"−":s*t.amt>0?"+":""}${E(Math.abs(t.amt))}</b></div>`}
 // ---- Statistiche (1.8): una domanda (cosa, periodo, filtri, divisione) -> riquadri, grafico, tabella, movimenti ----
 // w: out=uscite reali, in=entrate reali, alloc=allocazioni, pve=previsto/effettivo (k: out|alloc). Solo lettura: non modifica i dati.
-let Q={w:"out",k:"out",per:"y",y:+today().slice(0,4),m:today().slice(0,7),from:today().slice(0,4)+"-01",to:today().slice(0,7),a:[],c:[],q:"",by:"mo",sel:null,open:false},QK=[];
-const QW={out:"Uscite reali",in:"Entrate reali",alloc:"Allocazioni",pve:"Previsto ed effettivo"},QB={mo:"Mese",cdc:"Centro di costo",acc:"Conto",desc:"Descrizione"};
+let Q={w:"out",k:"out",per:"y",y:+today().slice(0,4),m:today().slice(0,7),from:today().slice(0,4)+"-01",to:today().slice(0,7),a:[],c:[],q:"",by:"mo",ln:"tot",cmp:"",cs:(+today().slice(0,4)-1)+"-01",cut:true,fid:null,sel:null,open:false},QK=[];
+const QW={out:"Uscite reali",in:"Entrate reali",alloc:"Allocazioni",pve:"Previsto ed effettivo",bal:"Andamento del saldo"},QB={mo:"Mese",cdc:"Centro di costo",acc:"Conto",desc:"Descrizione"};
 const moS=x=>Math.floor((x-1)/12)+"-"+String((x-1)%12+1).padStart(2,"0"),moL=mo=>MESI[+mo.slice(5)-1]+" "+mo.slice(0,4);
 function qset(k,v){Q[k]=v;Q.sel=null;if(Q.w=="in"&&Q.by=="cdc"||Q.w=="pve"&&Q.by=="desc")Q.by="mo";render()}
 function qtg(k,v){const i=Q[k].indexOf(v);i<0?Q[k].push(v):Q[k].splice(i,1);Q.sel=null;render()}
 function qsel(i){Q.sel=Q.sel===QK[i]?null:QK[i];render();const e=$("qd");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})}
 function qms(){const c=mi(today().slice(0,7));let f,t;if(Q.per=="m")f=t=mi(Q.m);else if(Q.per=="y"){f=Q.y*12+1;t=f+11}else if(Q.per=="l"){f=c-11;t=c}else{f=mi(Q.from);t=mi(Q.to);if(f>t)[f,t]=[t,f];if(t-f>119)f=t-119}
 const r=[];for(let x=f;x<=t;x++)r.push(moS(x));return r}
-function qdata(){if(Q.w=="in"&&Q.by=="cdc"||Q.w=="pve"&&Q.by=="desc")Q.by="mo";const ms=qms(),M=new Set(ms),cur=today().slice(0,7),pv=Q.w=="pve",oa=x=>!Q.a.length||Q.a.includes(x),oc=x=>Q.w=="in"||!Q.c.length||Q.c.includes(x),s=Q.q.trim().toLowerCase(),oq=t=>pv||!s||(t.desc||"").toLowerCase().includes(s);
+function qdata(ms0,cut){if(Q.w=="in"&&Q.by=="cdc"||Q.w=="pve"&&Q.by=="desc")Q.by="mo";const ms=ms0||qms(),M=new Set(ms),cur=today().slice(0,7),pv=Q.w=="pve",oa=x=>!Q.a.length||Q.a.includes(x),oc=x=>Q.w=="in"||!Q.c.length||Q.c.includes(x),s=Q.q.trim().toLowerCase(),oq=t=>pv||!s||(t.desc||"").toLowerCase().includes(s);
 const it=[];let tO=0,tI=0,tX=0;const part=Q.a.length&&Q.a.length<S.accounts.length;
-S.txs.forEach(t=>{const mo=t.date.slice(0,7);if(!M.has(mo)||!oq(t))return;const ad=(a,c,v)=>{if(oa(a)&&oc(c))it.push({t,mo,acc:a,cdc:c,v})};
+S.txs.forEach(t=>{const mo=t.date.slice(0,7);if(!M.has(mo)||!oq(t)||cut&&t.date>cut)return;const ad=(a,c,v)=>{if(oa(a)&&oc(c))it.push({t,mo,acc:a,cdc:c,v})};
 if(pv){effs(t).forEach(e=>{if(e[0]==Q.k)ad(e[1],e[2],e[3])});if(mo<=cur&&t.type=="tr"&&t.acc!=t.acc2&&oa(t.acc)&&oa(t.acc2)){const c=Q.k=="out"?t.cdc:t.cdc2;if(c!="_"&&oc(c))tX+=t.amt}}
 else if(Q.w=="alloc"){if(t.type=="tr"&&t.acc==t.acc2)effs(t).forEach(e=>ad(e[1],e[2],e[3]))}
 else if(t.type==Q.w)ad(t.acc,t.cdc,t.amt);
@@ -342,20 +343,20 @@ if(pv)ms.forEach(mo=>Object.entries(S.pm[mo]||{}).forEach(([k,v])=>{const q=k.sp
 let R=Object.values(G);if(Q.by!="mo")R=R.filter(r=>Math.abs(r.v)>.004||Math.abs(r.p)>.004).sort((a,b)=>pv?b.p-a.p||b.v-a.v:b.v-a.v);
 // mesi su cui fare la media: dal primo mese con entrate/uscite registrate fino al mese in corso
 const fm=S.txs.reduce((s,t)=>(t.type=="in"||t.type=="out")&&t.date.slice(0,7)<s?t.date.slice(0,7):s,"9999"),am=ms.filter(m=>m>=fm&&m<=cur),mx=ms.reduce((b,m)=>bm[m]>(b?bm[b]:.004)?m:b,"");
-return{ms,R,tot,tp,n:it.length,am,mx,mv:mx?bm[mx]:0,tO,tI,tX,part,cur,pv}}
+return{fm,ms,R,tot,tp,n:it.length,am,mx,mv:mx?bm[mx]:0,tO,tI,tX,part,cur,pv}}
 function nice(lo,hi){const s=(hi-lo)/4||1,e=10**Math.floor(Math.log10(s)),st=[1,2,2.5,5,10].map(x=>x*e).find(x=>x>=s-1e-9),a=Math.floor(lo/st+1e-9)*st,r=[];for(let x=a;x<hi+st-1e-9;x+=st)r.push(+x.toFixed(6));if(r.length<2)r.push(a+st);return r}
 // grafici: v = barre verticali, h = orizzontali, p = torta (solo una serie, valori positivi). Per mese: linea della media.
 const QT={v:"Barre verticali",h:"Barre orizzontali",p:"Torta"},qct=D=>{const c=Q.ct||(Q.by=="mo"?"v":"h");return c=="p"&&!pieOk(D)?(Q.by=="mo"?"v":"h"):c};
-const pieOk=D=>!D.pv&&D.R.some(r=>r.v>.004);
-const qavg=D=>Q.by=="mo"&&D.am.length?D.tot/D.am.length:null,mtx=a=>"media "+E(a);
-function chartV(D){const top=D.R,av=qavg(D),vs=top.flatMap(r=>D.pv?[r.v,r.p]:[r.v]).concat(av==null?[]:[av]),T=nice(Math.min(0,...vs),Math.max(1,...vs)),lo=T[0],hi=T[T.length-1],y=v=>(v-lo)/(hi-lo)*100,n=top.length,ys=Q.by=="mo"&&new Set(D.ms.map(m=>m.slice(0,4))).size>1,mw=Q.by=="mo"?(D.pv?34:26):56;
+const pieOk=D=>!D.pr&&D.R.some(r=>r.v>.004);
+const qavg=D=>!D.cf&&Q.by=="mo"&&D.am.length?D.tot/D.am.length:null,mtx=a=>"media "+E(a);
+function chartV(D){const top=D.R,av=qavg(D),vs=top.flatMap(r=>D.pr?[r.v,r.p]:[r.v]).concat(av==null?[]:[av]),T=nice(Math.min(0,...vs),Math.max(1,...vs)),lo=T[0],hi=T[T.length-1],y=v=>(v-lo)/(hi-lo)*100,n=top.length,ys=Q.by=="mo"&&new Set(D.ms.map(m=>m.slice(0,4))).size>1,mw=Q.by=="mo"?(D.pr?34:26):56;
 const bar=(v,c)=>{const a=y(Math.min(0,v)),b=y(Math.max(0,v));return `<i class="vbar ${c}${v<0?" nv":""}" style="top:${100-b}%;height:${b-a}%"></i>`};
 return `<div class="cw"><div class="cy">${T.map(t=>`<span style="bottom:${y(t)}%">${t.toLocaleString("it-IT",{maximumFractionDigits:2})}</span>`).join("")}</div><div class="cs"><div class="cp" style="min-width:${n*mw>300?n*mw:0}px">${T.map(t=>`<u style="top:${30+200*(1-y(t)/100)}px"></u>`).join("")}`
 +(av==null?"":`<em class="avg" style="top:${30+200*(1-y(av)/100)}px"><span>${mtx(av)}</span></em>`)
-+top.map((r,i)=>{const tx=r.l+(D.pv?": previsto "+E(r.p)+", effettivo "+E(r.v):": "+E(r.v)),lb=Q.by=="mo"?MESI[+r.k.slice(5)-1]+(ys&&(i==0||r.k.slice(5)=="01")?"<br>"+r.k.slice(0,4):""):esc(r.l);
-return `<button class="cc${Q.sel!==null&&Q.sel!==r.k?" dim":""}" onclick="qsel(${i})" aria-label="${esc(tx)}"><span class="cb">${D.pv?bar(r.p,"pb"):""}${bar(r.v,"")}</span><span class="cl${Q.by=="mo"?"":" ce"}">${lb}</span><span class="tip ${n>1&&i<n/3?"tl":i>=n*2/3?"tr":""}"><b>${D.pv?E(r.p)+" → "+E(r.v):E(r.v)}</b> ${esc(r.l)}</span></button>`}).join("")+`</div></div></div>`}
++top.map((r,i)=>{const tx=r.l+(D.cf?": "+E(r.v)+", confronto "+(r.l2?r.l2+" ":"")+E(r.p):D.pv?": previsto "+E(r.p)+", effettivo "+E(r.v):": "+E(r.v)),lb=Q.by=="mo"?MESI[+r.k.slice(5)-1]+(ys&&(i==0||r.k.slice(5)=="01")?"<br>"+r.k.slice(0,4):""):esc(r.l);
+return `<button class="cc${Q.sel!==null&&Q.sel!==r.k?" dim":""}" onclick="qsel(${i})" aria-label="${esc(tx)}"><span class="cb">${D.pr?bar(r.p,"pb"):""}${bar(r.v,"")}</span><span class="cl${Q.by=="mo"?"":" ce"}">${lb}</span><span class="tip ${n>1&&i<n/3?"tl":i>=n*2/3?"tr":""}"><b>${D.pr?E(r.p)+" → "+E(r.v):E(r.v)}</b> ${esc(r.l2?r.l2+" → "+r.l:r.l)}</span></button>`}).join("")+`</div></div></div>`}
 function chartH(D){const top=D.R,av=qavg(D),mx=Math.max(.01,...top.flatMap(r=>[Math.abs(r.v),Math.abs(r.p)]),av==null?0:av),w=v=>Math.abs(v)/mx*100;
-return `<div>${av==null?"":`<div class="lg"><span><i class="avl"></i>${mtx(av)}</span></div>`}<div class="hsc">${top.map((r,i)=>`<button class="hr${Q.sel!==null&&Q.sel!==r.k?" dim":""}" onclick="qsel(${i})"><span class="hl">${esc(r.l)}</span><span class="ht">${D.pv?`<i class="hbar pb" style="width:${w(r.p)}%"></i>`:""}<i class="hbar${r.v<0?" nv":""}" style="width:${w(r.v)}%"></i>${av==null?"":`<em class="avh" style="left:${w(av)}%"></em>`}</span><span class="hv">${E(r.v)}${D.pv?`<small>su ${E(r.p)}</small>`:""}</span></button>`).join("")}</div></div>`}
+return `<div>${av==null?"":`<div class="lg"><span><i class="avl"></i>${mtx(av)}</span></div>`}<div class="hsc">${top.map((r,i)=>`<button class="hr${Q.sel!==null&&Q.sel!==r.k?" dim":""}" onclick="qsel(${i})"><span class="hl">${esc(r.l)}${r.l2?`<small class="mu">${esc(r.l2)}</small>`:""}</span><span class="ht">${D.pr?`<i class="hbar pb" style="width:${w(r.p)}%"></i>`:""}<i class="hbar${r.v<0?" nv":""}" style="width:${w(r.v)}%"></i>${av==null?"":`<em class="avh" style="left:${w(av)}%"></em>`}</span><span class="hv">${E(r.v)}${D.pr?`<small>${D.cf?"contro":"su"} ${E(r.p)}</small>`:""}</span></button>`).join("")}</div></div>`}
 function chartP(D){const ng=D.R.filter(r=>r.v<-.004),P=D.R.map((r,i)=>({r,i})).filter(x=>x.r.v>.004).sort((a,b)=>b.r.v-a.r.v),tot=P.reduce((s,x)=>s+x.r.v,0),pc=v=>(v/tot*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%";
 // le prime 7 voci hanno un colore ciascuna; dalla 8a in poi due grigi alternati (più colori non si distinguerebbero): il nome è nell'elenco e passando sopra la fetta
 const it=P.map((x,j)=>({l:x.r.l,v:x.r.v,c:j<7?"var(--q"+(j+1)+")":j%2?"var(--q8)":"var(--q0)",i:x.i,k:x.r.k}));
@@ -363,25 +364,92 @@ let a=-Math.PI/2;const R=90,r0=54,pt=(rr,t)=>(100+rr*Math.cos(t)).toFixed(2)+" "
 const seg=it.map(x=>{const da=x.v/tot*2*Math.PI,b=a+da,lg=da>Math.PI?1:0,d=da>=2*Math.PI-1e-6?`M${pt(R,a)}A${R} ${R} 0 1 1 ${pt(R,a+Math.PI)}A${R} ${R} 0 1 1 ${pt(R,a)}M${pt(r0,a)}A${r0} ${r0} 0 1 0 ${pt(r0,a+Math.PI)}A${r0} ${r0} 0 1 0 ${pt(r0,a)}Z`:`M${pt(R,a)}A${R} ${R} 0 ${lg} 1 ${pt(R,b)}L${pt(r0,b)}A${r0} ${r0} 0 ${lg} 0 ${pt(r0,a)}Z`;a=b;
 return `<path d="${d}" fill="${x.c}"${da*R<5?' style="stroke-width:'+(da*R<1.5?0:.5)+'"':""} class="${x.i!==null&&Q.sel!==null&&Q.sel!==x.k?"dim":""}"${x.i===null?"":` onclick="qsel(${x.i})"`}><title>${esc(x.l)}: ${E(x.v)} (${pc(x.v)})</title></path>`}).join("");
 return `<div class="pie"><svg viewBox="0 0 200 200" role="img" aria-label="Torta: ${esc(it.map(x=>x.l+" "+pc(x.v)).join(", "))}">${seg}<text x="100" y="96" text-anchor="middle" class="pt1">Totale</text><text x="100" y="114" text-anchor="middle" class="pt2">${E(tot)}</text></svg><div class="pl">${it.map(x=>`<button class="hr pr2${x.i!==null&&Q.sel!==null&&Q.sel!==x.k?" dim":""}"${x.i===null?"":` onclick="qsel(${x.i})"`}><span><i style="background:${x.c}"></i>${esc(x.l)}</span><span class="hv">${E(x.v)}<small>${pc(x.v)}</small></span></button>`).join("")}</div></div>`+(ng.length?`<p class="mu">Non nella torta: ${ng.length==1?"1 voce":ng.length+" voci"} in negativo (rimborsi) per ${E(-ng.reduce((s,r)=>s+r.v,0))}. Il totale qui sopra è senza di loro.</p>`:"")}
-function statHtml(){const D=qdata(),pv=D.pv;QK=D.R.map(r=>r.k);
+// ---- Statistiche, seconda parte (1.9): confronto tra due periodi, andamento del saldo, preferiti ----
+const sg=x=>(x>.004?"+":"")+E(x);
+const plab=ms=>{const a=ms[0],b=ms[ms.length-1];return ms.length==1?moL(a):ms.length==12&&a.slice(5)=="01"?a.slice(0,4):moL(a)+" – "+moL(b)};
+// mesi del periodo di confronto: stessa durata del periodo scelto (prev = subito prima, yoy = un anno prima, c = dal mese Q.cs)
+function cms(ms){const n=ms.length,a=mi(ms[0]),s=Q.cmp=="yoy"?a-12:Q.cmp=="c"?mi(Q.cs):a-n;return ms.map((_,i)=>moS(s+i))}
+// con il confronto: v = periodo scelto, p = periodo di confronto. Per mese si affiancano il 1° col 1°, il 2° col 2°...
+// periodo non finito: ci si ferma al giorno dell'ultima entrata/uscita registrata nel mese in corso (o a oggi, se non ce ne sono)
+function cday(){const td=today(),l=S.txs.reduce((x,t)=>(t.type=="in"||t.type=="out")&&t.date<=td&&t.date>x?t.date:x,"");return (l.slice(0,7)==td.slice(0,7)?l:td).slice(8)}
+function cdata(){const D=qdata();D.pr=D.pv;if(!Q.cmp||D.pv)return D;const m2=cms(D.ms),ic=D.ms.indexOf(D.cur),cut=Q.cut&&ic>=0?m2[ic]+"-"+cday():"",B=qdata(m2,cut),G={};
+if(Q.by=="mo")D.R.forEach((r,i)=>{const b=B.R[i];r.p=b.v;r.LB=b.L;r.l2=b.l});
+else{D.R.forEach(r=>{G[r.k]=r;r.p=0;r.LB=[]});B.R.forEach(b=>{const r=G[b.k]||(G[b.k]={k:b.k,l:b.l,v:0,p:0,n:0,L:[]});r.p=b.v;r.LB=b.L});D.R=Object.values(G).sort((a,b)=>b.v-a.v||b.p-a.p)}
+D.pr=D.cf=true;D.tp=B.tot;D.B=B;D.m2=m2;D.ic=ic;return D}
+// effetto di un movimento: a = sui saldi dei conti, c = sulle quote dei cdc (come calc())
+function fx(t){const m=t.amt,a=[],c=[],r=(x,y,v)=>{if(y!="_")c.push([x,y,v])};
+if(t.type=="in")a.push([t.acc,m]);else if(t.type=="out"){a.push([t.acc,-m]);r(t.acc,t.cdc,-m)}
+else if(t.type=="tr"){r(t.acc,t.cdc,-m);r(t.acc2,t.cdc2,m);if(t.acc!=t.acc2)a.push([t.acc,-m],[t.acc2,m])}
+else if(t.type=="sw"){r(t.acc,t.cdc,-m);r(t.acc,t.cdc2,m);r(t.acc2,t.cdc2,-m);r(t.acc2,t.cdc,m)}return{a,c}}
+// andamento: saldo a fine mese (o giorno per giorno se il periodo è un mese). Senza cdc = saldo dei conti, con i cdc = quote dei cdc
+function bdata(){const td=today(),cur=td.slice(0,7),ds=S.txs.map(t=>t.date).sort(),fm=(ds[0]||td).slice(0,7),ms=qms(),day=Q.per=="m",oa=x=>!Q.a.length||Q.a.includes(x);
+const C=S.cdcs.filter(d=>Q.ln=="cdc"&&!Q.c.length||Q.c.includes(d.id)),cs=new Set(C.map(d=>d.id)),byC=Q.ln=="cdc"||Q.c.length>0,A=S.accounts.filter(a=>oa(a.id));
+let P=[];if(day){const m=ms[0];if(m<=cur&&m>=fm){let n=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m==cur)n=Math.max(+td.slice(8),...ds.filter(d=>d.slice(0,7)==m).map(d=>+d.slice(8)));for(let i=1;i<=n;i++){const k=m+"-"+String(i).padStart(2,"0");P.push({k,l:i+" "+moL(m)})}}}
+else P=ms.filter(m=>m>=fm&&m<=cur).map(m=>({k:m,l:moL(m)}));
+const L=Q.ln=="acc"?A.map(a=>({k:a.id,l:a.name})):Q.ln=="cdc"?C.map(d=>({k:d.id,l:d.name})):[{k:"t",l:"Saldo"}];
+L.forEach((s,i)=>{s.c="var(--q"+(i%7+1)+")";s.i=byC?0:A.reduce((x,a)=>x+(Q.ln=="acc"&&a.id!=s.k?0:+a.open||0),0);s.v=P.map(()=>0)});
+const ix=Object.fromEntries(L.map((s,i)=>[s.k,i])),pi=Object.fromEntries(P.map((p,i)=>[p.k,i]));P.forEach(p=>p.L=[]);const p0=P.length?P[0].k:"";let late=0;
+S.txs.forEach(t=>{const e=fx(t),k=day?t.date:t.date.slice(0,7),d={};(byC?e.c.filter(x=>oa(x[0])&&cs.has(x[1])).map(x=>[Q.ln=="acc"?x[0]:Q.ln=="cdc"?x[1]:"t",x[2]]):e.a.filter(x=>oa(x[0])).map(x=>[Q.ln=="acc"?x[0]:"t",x[1]])).forEach(x=>d[x[0]]=(d[x[0]]||0)+x[1]);
+const ks=Object.keys(d).filter(x=>Math.abs(d[x])>.004);if(!ks.length||!P.length)return;if(k>cur&&!day){late++;return}
+if(k<p0)ks.forEach(x=>L[ix[x]].i+=d[x]);else if(k in pi){P[pi[k]].L.push(t);ks.forEach(x=>L[ix[x]].v[pi[k]]+=d[x])}});
+L.forEach(s=>{let b=s.i;s.v=s.v.map(x=>b=+(b+x).toFixed(2))});
+P.forEach((p,i)=>p.t=L.reduce((x,s)=>x+s.v[i],0));
+return{P,L,day,cur,fm,byC,late,i0:L.reduce((x,s)=>x+s.i,0),many:L.length>7}}
+function chartL(D){const vs=D.L.flatMap(s=>s.v),lo0=Math.min(...vs),hi0=Math.max(...vs),T=nice(lo0,Math.max(hi0,lo0+1)),lo=T[0],hi=T[T.length-1],y=v=>30+200*(1-(v-lo)/(hi-lo)),n=D.P.length,x=i=>(i+.5)/n*100,one=D.L.length==1,ys=!D.day&&new Set(D.P.map(p=>p.k.slice(0,4))).size>1,mw=D.day?24:34;
+return (one?"":`<div class="lg" style="flex-wrap:wrap">${D.L.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.l)}</span>`).join("")}</div>`)
++`<div class="cw"><div class="cy">${T.map(t=>`<span style="bottom:${(t-lo)/(hi-lo)*100}%">${t.toLocaleString("it-IT",{maximumFractionDigits:2})}</span>`).join("")}</div><div class="cs"><div class="cp" style="min-width:${n*mw>300?n*mw:0}px">${T.map(t=>`<u style="top:${y(t)}px"${Math.abs(t)<.001?' class="z0"':""}></u>`).join("")}`
++`<svg class="ls" viewBox="0 0 100 264" preserveAspectRatio="none" aria-hidden="true">${D.L.map(s=>`<polyline points="${s.v.map((v,i)=>x(i).toFixed(3)+","+y(v).toFixed(2)).join(" ")}" style="stroke:${one?"var(--ac)":s.c}"/>`).join("")}</svg>`
++D.P.map((p,i)=>{const lb=D.day?(i%2&&n>16?"":+p.k.slice(8)):MESI[+p.k.slice(5)-1]+(ys&&(i==0||p.k.slice(5)=="01")?"<br>"+p.k.slice(0,4):"");
+return `<button class="cc${Q.sel===p.k?" on":""}" onclick="qsel(${i})" aria-label="${esc(p.l+": "+D.L.map(s=>(one?"":s.l+" ")+E(s.v[i])).join(", "))}"><span class="cb"></span>${D.L.map(s=>`<i class="pt" style="top:${y(s.v[i]).toFixed(1)}px;background:${one?"var(--ac)":s.c}"></i>`).join("")}<span class="cl">${lb}</span><span class="tip ${n>1&&i<n/3?"tl":i>=n*2/3?"tr":""}">${one?`<b>${E(D.L[0].v[i])}</b> ${esc(p.l)}`:`${esc(p.l)}${D.L.map(s=>`<br><i style="background:${s.c}"></i>${esc(s.l)} <b>${E(s.v[i])}</b>`).join("")}`}</span></button>`}).join("")+`</div></div></div>`}
+function balHtml(D,tile){let h="";const P=D.P,n=P.length;if(!n)return'<div class="card mu">Nessun saldo da mostrare in questo periodo: i movimenti partono da '+moL(D.fm)+'.</div>';
+if(D.many)return'<div class="card mu">Scegli nei filtri da 1 a 7 centri di costo: con più linee il grafico non si leggerebbe.</div>';
+if(!D.L.length)return'<div class="card mu">Nessun conto o centro di costo scelto.</div>';
+const f=P[n-1].t,d=+(f-D.i0).toFixed(2),mn=P.reduce((a,p)=>p.t<a.t?p:a,P[0]);
+h+=`<div class="tl3">${tile("All’inizio",E(D.i0),"prima di "+esc(P[0].l))}${tile("Alla fine",E(f),esc(P[n-1].l),f<-.004?"ng":"")}${tile("Variazione",sg(d),"minimo "+E(mn.t)+" ("+esc(mn.l)+")",d<-.004?"ng":d>.004?"ok":"")}</div>`;
+h+=`<div class="card">${chartL(D)}<span class="mu">${D.day?"Saldo a fine giornata":"Saldo a fine mese; per il mese in corso, con i movimenti registrati finora"}. Tocca un punto per vedere i movimenti.</span></div>`;
+if(D.late)h+=`<p class="mu">Non compresi: ${D.late} movimenti con data nei mesi futuri.</p>`;
+const i=P.findIndex(p=>p.k===Q.sel),one=D.L.length==1;if(i>=0){const p=P[i],v=p.t-(i?P[i-1].t:D.i0);h+=movs(p.l+" · "+sg(v),[["",p.L]])}
+h+=`<h2>Tabella</h2><div class="mw"><table class="mt st"><thead><tr><th class="s0">${D.day?"Giorno":"Mese"}</th>${one?"":D.L.map(s=>`<th>${esc(s.l)}</th>`).join("")}<th>${one?"Saldo":"Totale"}</th><th>Variaz.</th></tr></thead><tbody>${P.map((p,i)=>{const v=p.t-(i?P[i-1].t:D.i0);return `<tr onclick="qsel(${i})"><td class="s0">${esc(p.l)}</td>${one?"":D.L.map(s=>`<td class="cn">${nf2.format(s.v[i])}</td>`).join("")}<td class="cn"><b>${nf2.format(p.t)}</b></td><td class="cn">${nf2.format(v)}</td></tr>`}).join("")}</tbody></table></div>`;
+return h}
+// elenco dei movimenti del punto o della voce toccata; con il confronto, un gruppo per periodo
+function movs(ti,gr){return `<h2 id="qd">${esc(ti)}</h2><button class="b g sm" style="margin-bottom:8px" onclick="Q.sel=null;render()">Chiudi movimenti</button>`+gr.map(([t,l])=>{const L=l.slice().sort((a,b)=>b.date.localeCompare(a.date));return (t?`<p class="mu" style="margin:8px 0"><b>${esc(t)}</b></p>`:"")+(L.slice(0,200).map(txRow).join("")||'<p class="mu">Nessun movimento.</p>')+(L.length>200?`<p class="mu">Mostrati i 200 più recenti su ${L.length}.</p>`:"")}).join("")}
+// preferiti: S.fav=[{id,name,q,off}] sincronizzati. off = distanza in mesi/anni da oggi (il periodo si sposta col tempo), null = periodo fisso
+const FK=["w","k","per","y","m","from","to","a","c","q","by","ct","cmp","cs","cut","ln"];
+const foff=()=>Q.per=="m"?mi(Q.m)-mi(today().slice(0,7)):Q.per=="y"?Q.y-+today().slice(0,4):null;
+const fpack=roll=>({q:JSON.parse(JSON.stringify(Object.fromEntries(FK.map(k=>[k,Q[k]===undefined?null:Q[k]])))),off:roll?foff():null});
+function favOpen(id){const f=S.fav.find(x=>x.id==id);if(!f)return;const q=JSON.parse(JSON.stringify(f.q));FK.forEach(k=>{if(q[k]!==undefined)Q[k]=q[k]});
+if(f.off!=null){if(Q.per=="m")Q.m=moS(mi(today().slice(0,7))+f.off);if(Q.per=="y")Q.y=+today().slice(0,4)+f.off}
+const n=Q.a.length+Q.c.length;Q.a=Q.a.filter(x=>S.accounts.some(a=>a.id==x));Q.c=Q.c.filter(x=>S.cdcs.some(c=>c.id==x));Q.sel=null;Q.fid=id;render();if(Q.a.length+Q.c.length<n)toast("Un conto o cdc di questo preferito non c’è più")}
+function favForm(id){const f=S.fav.find(x=>x.id==id),mv=Q.per=="m"||Q.per=="y",pn=Q.per=="m"?moL(Q.m):String(Q.y),o=foff(),un=Q.per=="m"?["mese","mesi"]:["anno","anni"],rl=o==0?"Sempre "+(Q.per=="m"?"il mese":"l’anno")+" in corso":"Sempre "+Math.abs(o)+" "+un[Math.abs(o)==1?0:1]+(o<0?" prima":" dopo")+" di oggi";
+ask(f?"Modifica preferito":"Salva nei preferiti",[{k:"name",l:"Nome",v:f?f.name:""},...(f?[{k:"up",l:"Vista salvata",o:[["0","Lasciala com’è"],["1","Sostituiscila con quella sullo schermo"]],v:"0"}]:[]),...(mv?[{k:"roll",l:f?"Periodo (se sostituisci la vista)":"Periodo",o:[["1",rl],["0","Fisso: "+pn]],v:"1"}]:[])],v=>{
+const name=v.name.trim();if(!name)return toast("Scrivi un nome")||false;if(S.fav.some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase()))return toast("C’è già un preferito con questo nome")||false;
+if(f){const n={...f,name,...(v.up=="1"?fpack(v.roll=="1"):{})};S.fav=S.fav.map(x=>x.id==id?n:x)}else{const n={id:uid(),name,...fpack(v.roll=="1")};S.fav.push(n);Q.fid=n.id}upd()},
+f?()=>{S.fav=S.fav.filter(x=>x.id!=id);Q.fid=null;upd()}:null)}
+// il preferito aperto resta evidenziato finché la vista è uguale a quella salvata
+const fsame=f=>FK.every(k=>f.off!=null&&k==(Q.per=="m"?"m":"y")?foff()===f.off:JSON.stringify(Q[k]===undefined?null:Q[k])==JSON.stringify(f.q[k]));
+const favHtml=()=>{const f=S.fav.find(x=>x.id==Q.fid);return `<div class="ch2" role="group" aria-label="Preferiti">${S.fav.map(x=>`<button class="b ${Q.fid==x.id&&fsame(x)?"":"g "}sm" onclick="favOpen('${x.id}')">★ ${esc(x.name)}</button>`).join("")}<button class="b g sm" onclick="favForm()">☆ Salva questa vista</button>${f?`<button class="b g sm" onclick="favForm('${f.id}')">Modifica ★ ${esc(f.name)}</button>`:""}</div>`};
+function statHtml(){const bl=Q.w=="bal",D=bl?bdata():cdata(),pv=D.pv,cf=D.cf;QK=bl?D.P.map(p=>p.k):D.R.map(r=>r.k);
 const sel=(k,o)=>`<select onchange="qset('${k}',this.value)">${o.map(x=>`<option value="${x[0]}"${Q[k]==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select>`,chip=(k,v,t,st)=>`<button class="b ${Q[k].includes(v)?"":"g "}sm" onclick="qtg('${k}','${v}')"${st?` style="${st}"`:""}>${esc(t)}</button>`;
 const minp=(k,l)=>`<label>${l}<input type="month" value="${Q[k]}" onchange="if(/^\\d{4}-\\d{2}$/.test(this.value))qset('${k}',this.value)"></label>`;
 const per=Q.per=="m"?minp("m","Mese"):Q.per=="y"?`<label>Anno<span class="row" style="margin:0"><button class="b g sm" aria-label="Anno precedente" onclick="qset('y',Q.y-1)">◀</button><b style="align-self:center;color:var(--tx);font-size:15px">${Q.y}</b><button class="b g sm" aria-label="Anno successivo" onclick="qset('y',Q.y+1)">▶</button></span></label>`:Q.per=="c"?`<div class="two2">${minp("from","Dal mese")}${minp("to","Al mese")}</div>`:"";
-const nf=Q.a.length+(Q.w=="in"?0:Q.c.length)+(!pv&&Q.q?1:0);
-const pl=Q.per=="m"?moL(Q.m):Q.per=="y"?String(Q.y):D.ms.length>1?moL(D.ms[0])+" – "+moL(D.ms[D.ms.length-1]):moL(D.ms[0]);
-const ti=[pv?(Q.k=="out"?"Uscite: previsto ed effettivo":"Allocazioni: previsto ed effettivo"):QW[Q.w],pl,...(Q.a.length?[Q.a.map(x=>nm(S.accounts,x)).join(" + ")]:[]),...(Q.w!="in"&&Q.c.length?[Q.c.map(x=>nm(S.cdcs,x)).join(" + ")]:[]),...(!pv&&Q.q?["“"+Q.q+"”"]:[])].map(esc).join(" · ");
+const nf=Q.a.length+(Q.w=="in"?0:Q.c.length)+(!pv&&!bl&&Q.q?1:0);
+const pl=plab(qms()),p2=cf?plab(D.m2):"";
+const ti=[pv?(Q.k=="out"?"Uscite: previsto ed effettivo":"Allocazioni: previsto ed effettivo"):QW[Q.w],pl+(cf?" e "+p2:""),...(Q.a.length?[Q.a.map(x=>nm(S.accounts,x)).join(" + ")]:[]),...(Q.w!="in"&&Q.c.length?[Q.c.map(x=>nm(S.cdcs,x)).join(" + ")]:[]),...(!pv&&!bl&&Q.q?["“"+Q.q+"”"]:[])].map(esc).join(" · ");
 const tile=(l,v,s,c)=>`<div class="card"><span class="mu">${l}</span><b class="tv ${c||""}">${v}</b>${s?`<span class="mu">${s}</span>`:""}</div>`,df=+(D.tp-D.tot).toFixed(2);
-let h=`<h2>Statistiche</h2><div class="card"><div class="two2"><label>Cosa guardo${sel("w",Object.entries(QW))}</label><label>Diviso per${sel("by",Object.entries(QB).filter(x=>!(Q.w=="in"&&x[0]=="cdc"||pv&&x[0]=="desc")))}</label>${pv?`<label>Di cosa${sel("k",[["out","Uscite"],["alloc","Allocazioni"]])}</label>`:""}<label>Periodo${sel("per",[["m","Un mese"],["y","Un anno"],["l","Ultimi 12 mesi"],["c","Da – a"]])}</label>${Q.per=="c"?"":per}</div>${Q.per=="c"?per:""}`
-+`<details ${Q.open?"open":""} ontoggle="Q.open=this.open"><summary><b>Filtri${nf?` (${nf} attivi)`:""}</b></summary><div style="margin-top:10px"><label>Conti</label><div class="ch2">${S.accounts.map(a=>chip("a",a.id,a.name,"border-left:6px solid "+(a.color||"#ddd"))).join("")}</div>${Q.w=="in"?'<p class="mu">Le entrate arrivano sul conto, non hanno un cdc.</p>':`<label>Centri di costo</label><div class="ch2 sc">${S.cdcs.map(d=>chip("c",d.id,d.name)).join("")}</div>`}${pv?"":`<label>Descrizione contiene<input value="${esc(Q.q)}" onchange="qset('q',this.value)"></label>`}<button class="b g sm" onclick="Q.a=[];Q.c=[];qset('q','')">Azzera filtri</button></div></details></div>`;
-h+=`<h2 style="text-transform:none;letter-spacing:0">${ti}</h2><div class="tl3">`+(pv?tile("Previsto",E(D.tp))+tile("Effettivo",E(D.tot))+tile("Differenza",E(df),df>0?"meno del previsto":df<0?"più del previsto":"uguale"):tile("Totale",E(D.tot),D.n+(D.n==1?" movimento":" movimenti"))+tile("Media al mese",D.am.length?E(D.tot/D.am.length):"–",D.am.length?`su ${D.am.length} ${D.am.length==1?"mese":"mesi"}${D.am.includes(D.cur)?", mese in corso compreso":""}`:"")+tile("Mese più alto",D.mx?E(D.mv):"–",D.mx?moL(D.mx):""))+`</div>`;
+let h=`<h2>Statistiche</h2>${favHtml()}<div class="card"><div class="two2"><label>Cosa guardo${sel("w",Object.entries(QW))}</label>${bl?`<label>Linee${sel("ln",[["tot","Una sola, il totale"],["acc","Una per conto"],["cdc","Una per centro di costo"]])}</label>`:`<label>Diviso per${sel("by",Object.entries(QB).filter(x=>!(Q.w=="in"&&x[0]=="cdc"||pv&&x[0]=="desc")))}</label>`}${pv?`<label>Di cosa${sel("k",[["out","Uscite"],["alloc","Allocazioni"]])}</label>`:""}<label>Periodo${sel("per",[["m","Un mese"],["y","Un anno"],["l","Ultimi 12 mesi"],["c","Da – a"]])}</label>${Q.per=="c"?"":per}${pv||bl?"":`<label>Confronta con${sel("cmp",[["","Nessun confronto"],["prev","Il periodo subito prima"],["yoy","Lo stesso periodo un anno prima"],["c","Un altro periodo"]])}</label>${Q.cmp=="c"?minp("cs","Confronto dal mese (stessa durata)"):""}`}</div>${Q.per=="c"?per:""}${cf&&D.ic>=0?`<label>Il periodo scelto non è finito<select onchange="qset('cut',this.value==1)"><option value="1"${Q.cut?" selected":""}>Fino al ${+cday()} ${moL(D.m2[D.ic])}, come i movimenti registrati</option><option value="0"${Q.cut?"":" selected"}>Con il periodo intero</option></select></label>`:""}`
++`<details ${Q.open?"open":""} ontoggle="Q.open=this.open"><summary><b>Filtri${nf?` (${nf} attivi)`:""}</b></summary><div style="margin-top:10px"><label>Conti</label><div class="ch2">${S.accounts.map(a=>chip("a",a.id,a.name,"border-left:6px solid "+(a.color||"#ddd"))).join("")}</div>${Q.w=="in"?'<p class="mu">Le entrate arrivano sul conto, non hanno un cdc.</p>':`<label>Centri di costo</label><div class="ch2 sc">${S.cdcs.map(d=>chip("c",d.id,d.name)).join("")}</div>`}${pv||bl?"":`<label>Descrizione contiene<input value="${esc(Q.q)}" onchange="qset('q',this.value)"></label>`}<button class="b g sm" onclick="Q.a=[];Q.c=[];qset('q','')">Azzera filtri</button></div></details></div>`;
+h+=`<h2 style="text-transform:none;letter-spacing:0">${ti}</h2>`;if(bl)return h+balHtml(D,tile);
+const dv=+(D.tot-D.tp).toFixed(2),gd=x=>Math.abs(x)<.005?"":(Q.w=="out")==(x<0)?"ok":"ng",pct=(a,b)=>Math.abs(b)<.005?"":(a-b>0?"+":"")+((a-b)/Math.abs(b)*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%",nb=cf&&D.m2[D.m2.length-1]<D.fm;
+h+=`<div class="tl3">`+(cf?tile(pl,E(D.tot),D.n+(D.n==1?" movimento":" movimenti"))+tile(p2,nb?"–":E(D.tp),nb?"nessun dato":D.B.n+(D.B.n==1?" movimento":" movimenti"))+tile("Variazione",nb?"–":sg(dv),nb?"":pct(D.tot,D.tp),nb?"":gd(dv)):pv?tile("Previsto",E(D.tp))+tile("Effettivo",E(D.tot))+tile("Differenza",E(df),df>0?"meno del previsto":df<0?"più del previsto":"uguale"):tile("Totale",E(D.tot),D.n+(D.n==1?" movimento":" movimenti"))+tile("Media al mese",D.am.length?E(D.tot/D.am.length):"–",D.am.length?`su ${D.am.length} ${D.am.length==1?"mese":"mesi"}${D.am.includes(D.cur)?", mese in corso compreso":""}`:"")+tile("Mese più alto",D.mx?E(D.mv):"–",D.mx?moL(D.mx):""))+`</div>`;
 if(D.part&&!pv&&Q.w!="alloc")h+=`<div class="card"><span class="mu">Trasferimenti con gli altri conti (non compresi nel totale)</span>${Q.w=="out"?`<div class="row2"><span>Mandati ad altri conti</span><b>${E(D.tO)}</b></div>`:`<div class="row2"><span>Ricevuti da altri conti</span><b>${E(D.tI)}</b></div>`}</div>`;
+if(cf&&D.fm<"9999"&&D.m2[0]<D.fm)h+=`<p class="mu">Le entrate e le uscite registrate partono da ${moL(D.fm)}: prima di quel mese il confronto è vuoto.</p>`;
 if(D.tX)h+=`<p class="mu">L’effettivo comprende ${E(D.tX)} di trasferimenti tra i conti scelti, contati come nelle tabelle In e Out. Per le sole spese vere usa “Uscite reali”.</p>`;
 if(pv&&D.ms.some(m=>m>D.cur))h+=`<p class="mu">I totali arrivano fino a ${moL(D.cur)}: i mesi futuri hanno solo il previsto.</p>`;
 if(!D.R.some(r=>r.n||r.p))return h+'<div class="card mu">Nessun dato per questa scelta: prova un altro periodo o togli qualche filtro.</div>';
-h+=`<div class="card"><div class="ch2" role="group" aria-label="Tipo di grafico">${Object.entries(QT).map(x=>{const ok=x[0]!="p"||pieOk(D);return `<button class="b ${qct(D)==x[0]?"":"g "}sm"${ok?` onclick="Q.ct='${x[0]}';render()"`:' disabled title="La torta mostra parti di un totale: non vale per previsto/effettivo né con importi negativi"'}>${x[1]}</button>`}).join("")}</div>${pv&&qct(D)!="p"?'<div class="lg"><span><i class="pb"></i>Previsto</span><span><i></i>Effettivo</span></div>':""}${(c=>c=="p"?chartP(D):c=="h"?chartH(D):chartV(D))(qct(D))}<span class="mu">Tocca il grafico o una riga della tabella per vedere i movimenti.</span></div>`;
-const r=D.R.find(x=>x.k===Q.sel);if(r){const L=r.L.slice().sort((a,b)=>b.date.localeCompare(a.date));h+=`<h2 id="qd">${esc(r.l)} · ${E(r.v)}</h2><button class="b g sm" style="margin-bottom:8px" onclick="Q.sel=null;render()">Chiudi movimenti</button>`+(L.slice(0,200).map(txRow).join("")||'<p class="mu">Nessun movimento.</p>')+(L.length>200?`<p class="mu">Mostrati i 200 più recenti su ${L.length}.</p>`:"")}
+h+=`<div class="card"><div class="ch2" role="group" aria-label="Tipo di grafico">${Object.entries(QT).map(x=>{const ok=x[0]!="p"||pieOk(D);return `<button class="b ${qct(D)==x[0]?"":"g "}sm"${ok?` onclick="Q.ct='${x[0]}';render()"`:' disabled title="La torta mostra le parti di un solo totale: non vale per i confronti e per previsto/effettivo"'}>${x[1]}</button>`}).join("")}</div>${D.pr?`<div class="lg"><span><i class="pb"></i>${cf?p2:"Previsto"}</span><span><i></i>${cf?pl:"Effettivo"}</span></div>`:""}${(c=>c=="p"?chartP(D):c=="h"?chartH(D):chartV(D))(qct(D))}<span class="mu">Tocca il grafico o una riga della tabella per vedere i movimenti.</span></div>`;
+const r=D.R.find(x=>x.k===Q.sel);if(r)h+=movs(r.l+" · "+E(r.v),cf?[[(r.l2?r.l:pl)+": "+E(r.v),r.L],[(r.l2||p2)+": "+E(r.p),r.LB]]:[["",r.L]]);
 const dc=x=>{const d=+(x.p-x.v).toFixed(2);return Math.abs(d)<.005?"gv":d>0?"gy":"gr"};
-h+=`<h2>Tabella</h2><div class="mw"><table class="mt st"><thead><tr><th class="s0">${QB[Q.by]}</th>${pv?"<th>Previsto</th><th>Effettivo</th><th>Diff.</th>":"<th>Importo</th><th>%</th><th>Mov.</th>"}</tr></thead><tbody>${D.R.map((x,i)=>`<tr onclick="qsel(${i})"><td class="s0">${esc(x.l)}</td>${pv?`<td class="cn">${nf2.format(x.p)}</td><td class="cn">${nf2.format(x.v)}</td>${Q.by=="mo"&&x.k>D.cur?'<td class="cn"></td>':`<td class="cn ${dc(x)}">${nf2.format(+(x.p-x.v).toFixed(2))}</td>`}`:`<td class="cn">${nf2.format(x.v)}</td><td class="cn">${D.tot?(x.v/D.tot*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%":""}</td><td class="cn">${x.n}</td>`}</tr>`).join("")}</tbody></table></div>`;
+h+=`<h2>Tabella</h2><div class="mw"><table class="mt st"><thead><tr><th class="s0">${QB[Q.by]}</th>${cf?`<th>${pl}</th><th>${p2}</th><th>Variaz.</th><th>%</th>`:pv?"<th>Previsto</th><th>Effettivo</th><th>Diff.</th>":"<th>Importo</th><th>%</th><th>Mov.</th>"}</tr></thead><tbody>${D.R.map((x,i)=>`<tr onclick="qsel(${i})"><td class="s0">${esc(x.l)}${x.l2?`<small class="mu">${esc(x.l2)}</small>`:""}</td>${cf?`<td class="cn">${nf2.format(x.v)}</td><td class="cn">${nf2.format(x.p)}</td><td class="cn ${gd(+(x.v-x.p).toFixed(2))}">${x.v-x.p>.004?"+":""}${nf2.format(x.v-x.p)}</td><td class="cn">${pct(x.v,x.p)}</td>`:pv?`<td class="cn">${nf2.format(x.p)}</td><td class="cn">${nf2.format(x.v)}</td>${Q.by=="mo"&&x.k>D.cur?'<td class="cn"></td>':`<td class="cn ${dc(x)}">${nf2.format(+(x.p-x.v).toFixed(2))}</td>`}`:`<td class="cn">${nf2.format(x.v)}</td><td class="cn">${D.tot?(x.v/D.tot*100).toLocaleString("it-IT",{maximumFractionDigits:1})+"%":""}</td><td class="cn">${x.n}</td>`}</tr>`).join("")}</tbody></table></div>`;
 return h}
 function render(){AP={};const k=calc();let h="";const T=tab=="s"?st:tab=="i"||tab=="o"?"p":tab;
 if(T=="r"){

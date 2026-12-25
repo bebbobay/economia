@@ -30,6 +30,7 @@ App personale (un solo utente, interfaccia in italiano) per gestire l'economia d
 - Regole: **conti e Libero non possono andare negativi** (`neg()` blocca il salvataggio), **i cdc sì**. Nel trasferimento il campo "A cdc" non ammette Libero: per disallocare si modifica o si elimina il movimento di allocazione. **Tra conti diversi il cdc di arrivo è uguale a quello di partenza** (campo bloccato, dalla 1.6; Libero → Libero ammesso): cdc diversi solo nello stesso conto o con lo Scambio.
 - `pm["AAAA-MM"]["alloc|conto|cdc" oppure "out|conto|cdc"] = importo`: previsioni. Il tab In usa le allocazioni, il tab Out le uscite.
 - `acc[{id,name,acc,cdc,amt,months,due,from}]`: **Accantonamenti** (In → Accantonamenti). Frequenza in mesi (`months`: 12 = annuale, 13, 24…). Quota mensile = somma per conto|cdc di amt/months, arrotondata ai 5 € in su (`ceil5`), conteggiata dai mesi ≥ `from`. Pagamento previsto in `due` ("AAAA-MM", "" = senza data fissa) e ogni `months` mesi dopo (`accDue`, `accNext`). `nz()` converte il vecchio formato 1.3 (every in anni, month, next anno). È solo un **suggerimento** (`accPlan(mo)`, cache `ap`): entra in `pm` solo col pulsante "Scrivi nella matrice" (`accWrite`), che per quel conto|cdc nei mesi scelti sostituisce alloc e out con i valori suggeriti. `pval(mo,chiave)` = solo `pm`. (In 1.3 si sommavano: tolto in 1.4 su richiesta dell'utente perché creava doppioni.) La simulazione a 24 mesi mostra il saldo "se applichi".
+- `fav[{id,name,q,off}]` (1.9): preferiti delle Statistiche. `q` = copia dei campi `FK` di `Q`; `off` = distanza in mesi o anni da oggi (periodo che si sposta) oppure null (periodo fisso). Uniti per id in `mrg()`.
 - `plans` (vecchie regole) non è più usato. `theme`: "", "light" o "dark".
 
 ## Schermate
@@ -39,13 +40,14 @@ In e Out hanno Annuale (Costruzione = matrice di previsioni con bozza e pulsante
 Colori di stato: Diff. = 0 verde, > 0 giallo, < 0 rosso; Eff. = Prev. verde, maggiore rosso, minore arancione; previsione vuota (0) con effettivo 0 verde; colonna Tot gialla; linee spesse tra i mesi e a sinistra dei Tot.
 
 **In/Out e trasferimenti (1.7):** `effs(t)` dà l'effettivo di In e Out. Un trasferimento tra conti diversi conta come uscita del cdc per il conto che manda e come allocazione del cdc per quello che riceve.
-**Statistiche (1.8):** stato `Q` (non salvato), `qdata()` calcola, `statHtml()` disegna (`chartMo`, `chartCat`); sola lettura. In uscite/entrate reali i trasferimenti tra conti non contano: con un filtro sui conti compaiono in un riquadro a parte. Previsto/effettivo usa `effs` e `pm`, come le tabelle In e Out. Le entrate non hanno previsto (scelta dell'utente).
+**Statistiche (1.8):** stato `Q` (non salvato), `qdata()` calcola, `statHtml()` disegna (`chartV`, `chartH`, `chartP`); sola lettura. In uscite/entrate reali i trasferimenti tra conti non contano: con un filtro sui conti compaiono in un riquadro a parte. Previsto/effettivo usa `effs` e `pm`, come le tabelle In e Out. Le entrate non hanno previsto (scelta dell'utente).
+**Statistiche (1.9):** `cdata()` = `qdata()` del periodo scelto (`v`) più quello di confronto (`p`), stessa durata, mesi affiancati per posizione; con un periodo non finito si ferma al giorno di `cday()` (ultima entrata/uscita registrata). `bdata()`, `chartL()`, `balHtml()` = andamento del saldo, con le stesse regole di `calc()` (`fx(t)` = effetto di un movimento). Preferiti: `favOpen`, `favForm`, `favHtml`.
 
 ## Sincronizzazione (local-first)
 `fetch` diretto alle API REST di Supabase (senza libreria). Login con email e password dell'unico utente. Un solo documento `app_state(user_id, data jsonb, version)` per utente, con aggiornamento condizionato sulla versione e **unione a tre vie per id** (`mrg()`) tra base locale, stato locale e stato remoto. La base sta in localStorage `economia-sync`. È stata provata con un server simulato e poi in uso reale con Supabase (PC e telefono).
 
 ## Da fare
 1. ~~Accantonamenti~~ (fatto in 1.3/1.4). **Verificare i dati importati dall'Excel**: il residuo 2025 dei cdc risulta registrato come allocazione di gennaio 2026 (es. BMW CC1 Eff. gennaio 483,19 invece di 220).
-2. Statistiche, seconda parte: preferiti, andamento del saldo, confronto tra due periodi. (Le entrate previste non si fanno: l'utente le considera non prevedibili.)
+2. ~~Statistiche, seconda parte~~ (fatta in 1.9). Le entrate previste non si fanno: l'utente le considera non prevedibili.
 3. Formato data e valuta, movimenti ricorrenti, importazione CSV dell'estratto conto.
 4. Messaggi d'errore di sincronizzazione più chiari.
